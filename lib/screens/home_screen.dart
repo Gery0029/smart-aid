@@ -1,0 +1,223 @@
+import 'package:flutter/material.dart';
+
+import '../services/auth_service.dart';
+import 'login_screen.dart';
+import 'symptom_screen.dart';
+import 'first_aid_screen.dart';
+import 'history_screen.dart';
+import 'medication_screen.dart';
+import 'emergency_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _index = 0;
+
+  late final List<Widget> _screens = [
+    DashboardTab(onNavigate: (i) => setState(() => _index = i)),
+    const SymptomScreen(),
+    const MedicationScreen(),
+    const EmergencyScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _screens[_index],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+          NavigationDestination(
+            icon: Icon(Icons.psychology),
+            label: 'Symptoms',
+          ),
+          NavigationDestination(icon: Icon(Icons.medication), label: 'Meds'),
+          NavigationDestination(icon: Icon(Icons.emergency), label: 'SOS'),
+        ],
+      ),
+    );
+  }
+}
+
+class DashboardTab extends StatefulWidget {
+  final void Function(int index) onNavigate;
+
+  const DashboardTab({super.key, required this.onNavigate});
+
+  @override
+  State<DashboardTab> createState() => _DashboardTabState();
+}
+
+class _DashboardTabState extends State<DashboardTab> {
+  String _userName = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadName();
+  }
+
+  Future<void> _loadName() async {
+    final name = await AuthService.getUserName();
+    if (mounted) setState(() => _userName = name ?? '');
+  }
+
+  Future<void> _logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Log out?'),
+        content: const Text('You will need to log in again.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Log out'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    await AuthService.logout();
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Smart Aid'),
+        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Log out',
+            onPressed: _logout,
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (_userName.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Text(
+                'Hi $_userName 👋',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          _HomeCard(
+            icon: Icons.medical_services,
+            title: 'First Aid',
+            subtitle: 'Get step-by-step emergency guidance',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FirstAidScreen()),
+              );
+            },
+          ),
+          _HomeCard(
+            icon: Icons.psychology,
+            title: 'Symptom Checker',
+            subtitle: 'Describe how you feel, get AI guidance',
+            onTap: () => widget.onNavigate(1),
+          ),
+          _HomeCard(
+            icon: Icons.medication,
+            title: 'Medications',
+            subtitle: 'Track and get reminders for your meds',
+            onTap: () => widget.onNavigate(2),
+          ),
+          _HomeCard(
+            icon: Icons.history,
+            title: 'Medical History',
+            subtitle: 'View and manage your past records',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const HistoryScreen()),
+              );
+            },
+          ),
+          _HomeCard(
+            icon: Icons.emergency,
+            title: 'Emergency',
+            subtitle: 'Quick access to emergency contacts',
+            onTap: () => widget.onNavigate(3),
+          ),
+          const SizedBox(height: 24),
+          Card(
+            color: Theme.of(context).colorScheme.errorContainer,
+            child: const Padding(
+              padding: EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, size: 28),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Smart Aid does not replace professional medical advice. Always consult a doctor for serious concerns.',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _HomeCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        onTap: onTap,
+        leading: Icon(
+          icon,
+          size: 36,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+      ),
+    );
+  }
+}
