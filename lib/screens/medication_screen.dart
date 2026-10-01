@@ -120,30 +120,6 @@ class _MedicationScreenState extends State<MedicationScreen> {
       appBar: AppBar(
         title: const Text('Medications'),
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.alarm),
-            tooltip: 'Grant alarm permission',
-            onPressed: () async {
-              final result =
-                  await NotificationService.requestExactAlarmPermission();
-              if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Alarm permission: $result')),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.notifications_active),
-            tooltip: 'Show immediate notification',
-            onPressed: () {
-              NotificationService.showNow();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Firing immediate notification')),
-              );
-            },
-          ),
-        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

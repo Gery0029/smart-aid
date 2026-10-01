@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
@@ -11,11 +12,46 @@ Future<void> main() async {
   runApp(const SmartAidApp());
 }
 
-class SmartAidApp extends StatelessWidget {
+class SmartAidApp extends StatefulWidget {
   const SmartAidApp({super.key});
 
   @override
+  State<SmartAidApp> createState() => _SmartAidAppState();
+}
+
+class _SmartAidAppState extends State<SmartAidApp> {
+  static const _themeKey = 'dark_mode';
+  bool _isDark = false;
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTheme();
+  }
+
+  Future<void> _loadTheme() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _isDark = prefs.getBool(_themeKey) ?? false;
+      _loaded = true;
+    });
+  }
+
+  Future<void> toggleTheme(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_themeKey, value);
+    setState(() => _isDark = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (!_loaded) {
+      return const MaterialApp(
+        home: Scaffold(body: Center(child: CircularProgressIndicator())),
+      );
+    }
+
     return MaterialApp(
       title: 'Smart Aid',
       debugShowCheckedModeBanner: false,
@@ -23,13 +59,28 @@ class SmartAidApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0EA5E9)),
         useMaterial3: true,
       ),
-      home: const _StartupRouter(),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0EA5E9),
+          brightness: Brightness.dark,
+        ),
+        useMaterial3: true,
+      ),
+      themeMode: _isDark ? ThemeMode.dark : ThemeMode.light,
+      home: SmartAidRoot(toggleTheme: toggleTheme, isDark: _isDark),
     );
   }
 }
 
-class _StartupRouter extends StatelessWidget {
-  const _StartupRouter();
+class SmartAidRoot extends StatelessWidget {
+  final Future<void> Function(bool) toggleTheme;
+  final bool isDark;
+
+  const SmartAidRoot({
+    super.key,
+    required this.toggleTheme,
+    required this.isDark,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +93,9 @@ class _StartupRouter extends StatelessWidget {
           );
         }
         if (snapshot.data == true) {
-          return const HomeScreen();
+          return HomeScreen(toggleTheme: toggleTheme, isDark: isDark);
         }
-        return const LoginScreen();
+        return LoginScreen(toggleTheme: toggleTheme, isDark: isDark);
       },
     );
   }

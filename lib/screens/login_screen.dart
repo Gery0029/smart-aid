@@ -5,7 +5,14 @@ import 'signup_screen.dart';
 import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final Future<void> Function(bool) toggleTheme;
+  final bool isDark;
+
+  const LoginScreen({
+    super.key,
+    required this.toggleTheme,
+    required this.isDark,
+  });
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -35,7 +42,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(
+        builder: (_) =>
+            HomeScreen(toggleTheme: widget.toggleTheme, isDark: widget.isDark),
+      ),
     );
   }
 
@@ -65,7 +75,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(color: Colors.grey.shade600),
                 ),
                 const SizedBox(height: 40),
-
                 TextField(
                   controller: _emailCtrl,
                   keyboardType: TextInputType.emailAddress,
@@ -76,7 +85,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
                 TextField(
                   controller: _passwordCtrl,
                   obscureText: _obscure,
@@ -93,7 +101,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
@@ -114,7 +121,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -124,7 +130,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => const SignUpScreen(),
+                            builder: (_) => SignUpScreen(
+                              toggleTheme: widget.toggleTheme,
+                              isDark: widget.isDark,
+                            ),
                           ),
                         );
                       },

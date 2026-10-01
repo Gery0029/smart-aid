@@ -108,7 +108,7 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'In a real emergency, call 999 first. This is guidance only.',
+                      'In a real emergency, call 994 first. This is guidance only.',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,

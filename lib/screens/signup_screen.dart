@@ -4,7 +4,14 @@ import '../services/auth_service.dart';
 import 'home_screen.dart';
 
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+  final Future<void> Function(bool) toggleTheme;
+  final bool isDark;
+
+  const SignUpScreen({
+    super.key,
+    required this.toggleTheme,
+    required this.isDark,
+  });
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
@@ -47,7 +54,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(
+        builder: (_) =>
+            HomeScreen(toggleTheme: widget.toggleTheme, isDark: widget.isDark),
+      ),
     );
   }
 

@@ -9,7 +9,14 @@ import 'medication_screen.dart';
 import 'emergency_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final Future<void> Function(bool) toggleTheme;
+  final bool isDark;
+
+  const HomeScreen({
+    super.key,
+    required this.toggleTheme,
+    required this.isDark,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -19,7 +26,11 @@ class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
   late final List<Widget> _screens = [
-    DashboardTab(onNavigate: (i) => setState(() => _index = i)),
+    DashboardTab(
+      onNavigate: (i) => setState(() => _index = i),
+      toggleTheme: widget.toggleTheme,
+      isDark: widget.isDark,
+    ),
     const SymptomScreen(),
     const MedicationScreen(),
     const EmergencyScreen(),
@@ -48,8 +59,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class DashboardTab extends StatefulWidget {
   final void Function(int index) onNavigate;
+  final Future<void> Function(bool) toggleTheme;
+  final bool isDark;
 
-  const DashboardTab({super.key, required this.onNavigate});
+  const DashboardTab({
+    super.key,
+    required this.onNavigate,
+    required this.toggleTheme,
+    required this.isDark,
+  });
 
   @override
   State<DashboardTab> createState() => _DashboardTabState();
@@ -92,7 +110,10 @@ class _DashboardTabState extends State<DashboardTab> {
     await AuthService.logout();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      MaterialPageRoute(
+        builder: (_) =>
+            LoginScreen(toggleTheme: widget.toggleTheme, isDark: widget.isDark),
+      ),
       (route) => false,
     );
   }
@@ -104,6 +125,13 @@ class _DashboardTabState extends State<DashboardTab> {
         title: const Text('Smart Aid'),
         backgroundColor: Theme.of(context).colorScheme.primaryContainer,
         actions: [
+          IconButton(
+            icon: Icon(widget.isDark ? Icons.light_mode : Icons.dark_mode),
+            tooltip: widget.isDark
+                ? 'Switch to light mode'
+                : 'Switch to dark mode',
+            onPressed: () => widget.toggleTheme(!widget.isDark),
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Log out',
