@@ -68,6 +68,16 @@ flutter:
     assets:
     - .env
     - assets/icon.png
+    - assets/cut_logo.png
+    - assets/first_aid/burns.png
+    - assets/first_aid/choking.png
+    - assets/first_aid/cuts.png
+    - assets/first_aid/fainting.png
+    - assets/first_aid/snake_bite.png
+    - assets/first_aid/fracture.png
+    - assets/first_aid/poisoning.png
+    - assets/first_aid/heart.png
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

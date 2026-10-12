@@ -59,11 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.medical_services,
-                  size: 80,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+                Image.asset('assets/cut_logo.png', height: 100, width: 100),
                 const SizedBox(height: 16),
                 const Text(
                   'Smart Aid',
@@ -73,6 +69,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 Text(
                   'Your AI Medical Assistant',
                   style: TextStyle(color: Colors.grey.shade600),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Built for Chinhoyi University of Technology Students',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
                 ),
                 const SizedBox(height: 40),
                 TextField(

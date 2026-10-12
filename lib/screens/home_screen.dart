@@ -142,17 +142,22 @@ class _DashboardTabState extends State<DashboardTab> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (_userName.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Text(
-                'Hi $_userName 👋',
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+          if (_userName.isNotEmpty) ...[
+            Text(
+              'Hi $_userName 👋',
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Welcome to Smart Aid for CUT',
+              style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.w600,
               ),
             ),
+            const SizedBox(height: 16),
+          ],
           _HomeCard(
             icon: Icons.medical_services,
             title: 'First Aid',
@@ -195,6 +200,44 @@ class _DashboardTabState extends State<DashboardTab> {
           ),
           const SizedBox(height: 24),
           Card(
+            color: Theme.of(context).colorScheme.primaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.local_hospital,
+                        color: Theme.of(context).colorScheme.primary,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 12),
+                      const Text(
+                        'CUT Health Centre',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Campus Clinic — Chinhoyi University of Technology',
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    '+263 67 2127445',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
             color: Theme.of(context).colorScheme.errorContainer,
             child: const Padding(
               padding: EdgeInsets.all(16),
@@ -204,7 +247,7 @@ class _DashboardTabState extends State<DashboardTab> {
                   SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Smart Aid does not replace professional medical advice. Always consult a doctor for serious concerns.',
+                      'Smart Aid is a student project for CUT students. It does not replace the CUT Health Centre or professional medical advice.',
                       style: TextStyle(fontSize: 13),
                     ),
                   ),
