@@ -28,6 +28,7 @@ class NotificationService {
     );
 
     await _plugin.initialize(initSettings);
+
     const androidChannel = AndroidNotificationChannel(
       'med_channel',
       'Medication Reminders',
@@ -37,50 +38,49 @@ class NotificationService {
       enableVibration: true,
     );
 
-    await _plugin
+    final android = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.createNotificationChannel(androidChannel);
+        >();
 
-    // Request notification permission
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.requestNotificationsPermission();
+    await android?.createNotificationChannel(androidChannel);
+    await android?.requestNotificationsPermission();
+
+    // Request exact alarm permission anyway (harmless if denied)
+    final alarmStatus = await Permission.scheduleExactAlarm.status;
+    if (!alarmStatus.isGranted) {
+      await Permission.scheduleExactAlarm.request();
+    }
+
+    // Request battery optimization exemption
+    if (!await Permission.ignoreBatteryOptimizations.isGranted) {
+      await Permission.ignoreBatteryOptimizations.request();
+    }
 
     _initialized = true;
   }
 
-  /// Manually trigger exact alarm permission request.
-  /// Returns a status string for display in the UI.
   static Future<String> requestExactAlarmPermission() async {
     try {
       final status = await Permission.scheduleExactAlarm.status;
       debugPrint('[NotificationService] Before request: $status');
 
-      if (status.isGranted) {
-        return 'Already granted ✓';
-      }
+      if (status.isGranted) return 'Already granted ✓';
 
       final result = await Permission.scheduleExactAlarm.request();
       debugPrint('[NotificationService] After request: $result');
 
-      if (result.isGranted) {
-        return 'Granted ✓';
-      } else if (result.isPermanentlyDenied) {
+      if (result.isGranted) return 'Granted ✓';
+      if (result.isPermanentlyDenied) {
         return 'Denied permanently. Open app settings manually.';
-      } else {
-        return 'Result: $result';
       }
+      return 'Result: $result';
     } catch (e) {
       debugPrint('[NotificationService] Error: $e');
       return 'Error: $e';
     }
   }
 
-  /// Fire a test notification 5 seconds from now.
   static Future<void> testImmediate() async {
     await init();
     final when = tz.TZDateTime.now(tz.local).add(const Duration(seconds: 5));
@@ -100,7 +100,8 @@ class NotificationService {
           priority: Priority.high,
           playSound: true,
           enableVibration: true,
-          category: AndroidNotificationCategory.reminder,
+          category: AndroidNotificationCategory.alarm,
+          fullScreenIntent: true,
           visibility: NotificationVisibility.public,
         ),
         iOS: DarwinNotificationDetails(
@@ -109,9 +110,8 @@ class NotificationService {
           presentSound: true,
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
+      // FORCED to inexact — bypasses the exact alarm permission entirely
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     );
   }
 
@@ -161,7 +161,9 @@ class NotificationService {
       scheduled = scheduled.add(const Duration(days: 1));
     }
 
-    debugPrint('[NotificationService] Scheduling "$medName" for $scheduled');
+    debugPrint(
+      '[NotificationService] Scheduling "$medName" for $scheduled (inexact mode)',
+    );
 
     await _plugin.zonedSchedule(
       id,
@@ -177,7 +179,8 @@ class NotificationService {
           priority: Priority.high,
           playSound: true,
           enableVibration: true,
-          category: AndroidNotificationCategory.reminder,
+          category: AndroidNotificationCategory.alarm,
+          fullScreenIntent: true,
           visibility: NotificationVisibility.public,
         ),
         iOS: DarwinNotificationDetails(
@@ -186,10 +189,9 @@ class NotificationService {
           presentSound: true,
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.alarmClock,
+      // FORCED to inexact — bypasses the exact alarm permission entirely
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
