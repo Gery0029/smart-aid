@@ -2,8 +2,9 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
 // ============================================================
-// MEDICATION MODEL
+// MODELS
 // ============================================================
+
 class Medication {
   final int? id;
   final String name;
@@ -39,9 +40,6 @@ class Medication {
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 }
 
-// ============================================================
-// MEDICAL HISTORY MODEL
-// ============================================================
 class HistoryEntry {
   final int? id;
   final String title;
@@ -70,9 +68,6 @@ class HistoryEntry {
   );
 }
 
-// ============================================================
-// USER MODEL
-// ============================================================
 class User {
   final int? id;
   final String name;
@@ -101,9 +96,42 @@ class User {
   );
 }
 
+class ActivityEntry {
+  final int? id;
+  final String userEmail;
+  final String action;
+  final String details;
+  final String timestamp;
+
+  ActivityEntry({
+    this.id,
+    required this.userEmail,
+    required this.action,
+    required this.details,
+    required this.timestamp,
+  });
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'userEmail': userEmail,
+    'action': action,
+    'details': details,
+    'timestamp': timestamp,
+  };
+
+  factory ActivityEntry.fromMap(Map<String, dynamic> m) => ActivityEntry(
+    id: m['id'] as int?,
+    userEmail: m['userEmail'] as String,
+    action: m['action'] as String,
+    details: m['details'] as String,
+    timestamp: m['timestamp'] as String,
+  );
+}
+
 // ============================================================
 // DATABASE HELPER
 // ============================================================
+
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _db;
@@ -122,7 +150,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE medications(
@@ -149,6 +177,15 @@ class DatabaseHelper {
             passwordHash TEXT NOT NULL
           )
         ''');
+        await db.execute('''
+          CREATE TABLE activity_log(
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            userEmail TEXT NOT NULL,
+            action TEXT NOT NULL,
+            details TEXT NOT NULL,
+            timestamp TEXT NOT NULL
+          )
+        ''');
       },
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -168,6 +205,17 @@ class DatabaseHelper {
               name TEXT NOT NULL,
               email TEXT NOT NULL UNIQUE,
               passwordHash TEXT NOT NULL
+            )
+          ''');
+        }
+        if (oldVersion < 4) {
+          await db.execute('''
+            CREATE TABLE activity_log(
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              userEmail TEXT NOT NULL,
+              action TEXT NOT NULL,
+              details TEXT NOT NULL,
+              timestamp TEXT NOT NULL
             )
           ''');
         }
@@ -193,7 +241,7 @@ class DatabaseHelper {
     return await db.delete('medications', where: 'id = ?', whereArgs: [id]);
   }
 
-  // -------------------- MEDICAL HISTORY --------------------
+  // -------------------- MEDICAL HISTORY (MANUAL) --------------------
 
   Future<int> insertHistory(HistoryEntry entry) async {
     final db = await database;
@@ -228,5 +276,46 @@ class DatabaseHelper {
     );
     if (result.isEmpty) return null;
     return User.fromMap(result.first);
+  }
+
+  // -------------------- ACTIVITY LOG --------------------
+
+  Future<int> logActivity({
+    required String userEmail,
+    required String action,
+    required String details,
+  }) async {
+    final db = await database;
+    final now = DateTime.now();
+    final ts =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} '
+        '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+
+    return await db.insert('activity_log', {
+      'userEmail': userEmail,
+      'action': action,
+      'details': details,
+      'timestamp': ts,
+    });
+  }
+
+  Future<List<ActivityEntry>> getActivitiesForUser(String userEmail) async {
+    final db = await database;
+    final result = await db.query(
+      'activity_log',
+      where: 'userEmail = ?',
+      whereArgs: [userEmail],
+      orderBy: 'id DESC',
+    );
+    return result.map((m) => ActivityEntry.fromMap(m)).toList();
+  }
+
+  Future<int> clearActivitiesForUser(String userEmail) async {
+    final db = await database;
+    return await db.delete(
+      'activity_log',
+      where: 'userEmail = ?',
+      whereArgs: [userEmail],
+    );
   }
 }

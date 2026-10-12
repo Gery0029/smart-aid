@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/database_helper.dart';
 import '../services/notification_service.dart';
+import '../services/auth_service.dart';
 
 class MedicationScreen extends StatefulWidget {
   const MedicationScreen({super.key});
@@ -95,6 +96,10 @@ class _MedicationScreenState extends State<MedicationScreen> {
     );
 
     final id = await DatabaseHelper.instance.insertMedication(med);
+    await AuthService.logActivity(
+      action: 'Medication Added',
+      details: '${med.name} (${med.dosage}) at ${med.timeFormatted}',
+    );
 
     await NotificationService.scheduleDaily(
       id: id,
@@ -111,6 +116,10 @@ class _MedicationScreenState extends State<MedicationScreen> {
     if (med.id == null) return;
     await NotificationService.cancel(med.id!);
     await DatabaseHelper.instance.deleteMedication(med.id!);
+    await AuthService.logActivity(
+      action: 'Medication Deleted',
+      details: '${med.name} (${med.dosage})',
+    );
     _load();
   }
 

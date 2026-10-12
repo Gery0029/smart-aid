@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../services/ai_service.dart';
 
+import '../services/auth_service.dart';
+
 class SymptomScreen extends StatefulWidget {
   const SymptomScreen({super.key});
 
@@ -26,6 +28,12 @@ class _SymptomScreenState extends State<SymptomScreen> {
     });
 
     final res = await AIService.checkSymptoms(input);
+    // Log activity
+    await AuthService.logActivity(
+      action: 'Symptom Check',
+      details:
+          'Checked: "${input.length > 60 ? '${input.substring(0, 60)}...' : input}"',
+    );
 
     if (!mounted) return;
     setState(() {

@@ -88,9 +88,30 @@ class AuthService {
     return prefs.getString(_keyUserName);
   }
 
+  // Get the current user's email.
+  static Future<String?> getUserEmail() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyUserEmail);
+  }
+
   // Log out.
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
+  }
+
+  // Log an activity for the currently logged-in user.
+  static Future<void> logActivity({
+    required String action,
+    required String details,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    final email = prefs.getString(_keyUserEmail);
+    if (email == null) return; // no user logged in
+    await DatabaseHelper.instance.logActivity(
+      userEmail: email,
+      action: action,
+      details: details,
+    );
   }
 }

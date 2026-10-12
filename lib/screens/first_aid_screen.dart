@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../services/ai_service.dart';
+import '../services/auth_service.dart';
 
 class FirstAidScreen extends StatefulWidget {
   const FirstAidScreen({super.key});
@@ -113,6 +115,12 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
     });
 
     final res = await AIService.firstAid(input);
+    // Log activity
+    await AuthService.logActivity(
+      action: 'First Aid',
+      details:
+          'Queried: "${input.length > 60 ? '${input.substring(0, 60)}...' : input}"',
+    );
 
     if (!mounted) return;
     setState(() {
@@ -162,7 +170,9 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
                       child: Text(
                         'In a real emergency, call 994 first. This is guidance only.',
                         style: TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 13),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
@@ -211,7 +221,8 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
                 onPressed: _loading ? null : () => _getFirstAid(),
                 icon: const Icon(Icons.medical_services),
                 label: Text(
-                    _loading ? 'Getting guidance...' : 'Get First Aid Guidance'),
+                  _loading ? 'Getting guidance...' : 'Get First Aid Guidance',
+                ),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   backgroundColor: Colors.red.shade600,
@@ -244,8 +255,11 @@ class _FirstAidScreenState extends State<FirstAidScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Center(
-                          child: Icon(Icons.image_not_supported,
-                              size: 40, color: Colors.grey),
+                          child: Icon(
+                            Icons.image_not_supported,
+                            size: 40,
+                            color: Colors.grey,
+                          ),
                         ),
                       );
                     },
