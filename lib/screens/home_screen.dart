@@ -7,6 +7,8 @@ import 'first_aid_screen.dart';
 import 'history_screen.dart';
 import 'medication_screen.dart';
 import 'emergency_screen.dart';
+import 'bmi_screen.dart';
+import '../data/health_tips.dart';
 
 class HomeScreen extends StatefulWidget {
   final Future<void> Function(bool) toggleTheme;
@@ -193,6 +195,17 @@ class _DashboardTabState extends State<DashboardTab> {
             },
           ),
           _HomeCard(
+            icon: Icons.monitor_weight,
+            title: 'BMI Calculator',
+            subtitle: 'Check your body mass index',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => BmiScreen()),
+              );
+            },
+          ),
+          _HomeCard(
             icon: Icons.emergency,
             title: 'Emergency',
             subtitle: 'Quick access to emergency contacts',
@@ -231,6 +244,50 @@ class _DashboardTabState extends State<DashboardTab> {
                   const Text(
                     '+263 67 2127445',
                     style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          // ⬇️ DAILY HEALTH TIP CARD
+          Card(
+            color: Colors.green.withValues(alpha: 0.15),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.lightbulb,
+                        color: Colors.green,
+                        size: 24,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Daily Health Tip',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Colors.green.shade800,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    HealthTips.getTodayTip()['title']!,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    HealthTips.getTodayTip()['tip']!,
+                    style: const TextStyle(fontSize: 13, height: 1.4),
                   ),
                 ],
               ),

@@ -295,6 +295,8 @@ class _ActivityTabState extends State<_ActivityTab> {
         return Icons.remove_circle;
       case 'Emergency Call':
         return Icons.emergency;
+      case 'BMI Calculated':
+        return Icons.monitor_weight;
       default:
         return Icons.history;
     }
@@ -312,6 +314,8 @@ class _ActivityTabState extends State<_ActivityTab> {
         return Colors.orange;
       case 'Emergency Call':
         return Colors.red.shade900;
+      case 'BMI Calculated':
+        return Colors.teal;
       default:
         return Colors.grey;
     }

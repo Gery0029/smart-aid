@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'signup_screen.dart';
 import 'home_screen.dart';
+import '../services/lock_service.dart';
+import '../services/biometric_service.dart';
 
 class LoginScreen extends StatefulWidget {
   final Future<void> Function(bool) toggleTheme;
@@ -40,6 +42,19 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
+    // Ask about enabling fingerprint lock (only if not already enabled)
+    final alreadyEnabled = await LockService.isLockEnabled();
+    if (!alreadyEnabled && mounted) {
+      final available = await BiometricService.isAvailable();
+      if (available && mounted) {
+        final enable = await _askEnableFingerprint();
+        if (enable == true) {
+          await LockService.enableLock();
+        }
+      }
+    }
+
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -47,6 +62,74 @@ class _LoginScreenState extends State<LoginScreen> {
             HomeScreen(toggleTheme: widget.toggleTheme, isDark: widget.isDark),
       ),
     );
+  }
+
+  Future<bool?> _askEnableFingerprint() {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Enable Fingerprint Lock?'),
+        content: const Text(
+          'Next time you open Smart Aid, you\'ll unlock it with your fingerprint. '
+          'This keeps your medical information private.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Not now'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Enable'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _biometricLogin() async {
+    // 1. Check if biometric is available
+    final available = await BiometricService.isAvailable();
+    if (!available) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No fingerprint or face enrolled on this device'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    // 2. Trigger the biometric prompt
+    final success = await BiometricService.authenticate();
+    if (!success) return;
+    if (!mounted) return;
+
+    // 3. Only allow if the user is already logged in (session exists)
+    final loggedIn = await AuthService.isLoggedIn();
+    if (!mounted) return;
+
+    if (loggedIn) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => HomeScreen(
+            toggleTheme: widget.toggleTheme,
+            isDark: widget.isDark,
+          ),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Please log in with your password first to enable fingerprint unlock',
+          ),
+          backgroundColor: Colors.orange,
+        ),
+      );
+    }
   }
 
   @override
@@ -127,6 +210,19 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                // FINGERPRINT UNLOCK BUTTON
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _biometricLogin,
+                    icon: const Icon(Icons.fingerprint, size: 28),
+                    label: const Text('Unlock with Fingerprint'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

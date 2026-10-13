@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
 import 'services/auth_service.dart';
+import 'screens/lock_screen.dart';
+import 'services/lock_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,15 +86,28 @@ class SmartAidRoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<bool>(
-      future: AuthService.isLoggedIn(),
+    return FutureBuilder<List<bool>>(
+      future: Future.wait([
+        AuthService.isLoggedIn(),
+        LockService.isLockEnabled(),
+      ]),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        if (snapshot.data == true) {
+
+        final loggedIn = snapshot.data?[0] ?? false;
+        final lockEnabled = snapshot.data?[1] ?? false;
+
+        // If lock is enabled and user is logged in → show LockScreen
+        if (loggedIn && lockEnabled) {
+          return LockScreen(toggleTheme: toggleTheme, isDark: isDark);
+        }
+
+        // Otherwise → normal flow
+        if (loggedIn) {
           return HomeScreen(toggleTheme: toggleTheme, isDark: isDark);
         }
         return LoginScreen(toggleTheme: toggleTheme, isDark: isDark);
